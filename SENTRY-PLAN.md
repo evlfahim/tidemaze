@@ -37,5 +37,5 @@ Keep src/core/ engine UI-agnostic (createEngine, step, setInput, events, snapsho
 - [x] 8. Build src/ui/render.ts canvas renderer for maze, water, currents, player, and legend: npm run dev
 - [x] 9. Wire keyboard/touch input and game loop in src/main.ts with a playable browser build: npm run build
 - [x] 10. Add HUD for timer, score, water level, restart, and best score with a manual checklist: npm run dev
-- [ ] 11. Add plugin entry point src/core/index.ts exporting createEngine and types; verify import in a tiny consumer test: npm test
+- [x] 11. Add plugin entry point src/core/index.ts exporting createEngine and types; verify import in a tiny consumer test: npm test
 - [ ] 12. Write README.md with run instructions, controls, architecture, plugin API, and desktop-build notes: npm run build
