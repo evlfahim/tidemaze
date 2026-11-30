@@ -1,3 +1,4 @@
 - 2026-11-30 15:44 Step 1 done: Scaffolded Vite + TypeScript (vanilla-ts) project into /work/tidemaze (via temp subfolder, copied up, temp deleted). Installed dependencies and vitest as devDependency; set package name/version/description and test script ("vitest run"). Verified: npm run build succeeds (tsc + vite build), npx tsc --version 7.0.2, vitest 5.1.2.
 - 2026-11-30 15:44 Step 2 done: test script "vitest run" already set; added tests/smoke.test.ts; npm test passes (1 test).
 - 2026-11-30 15:44 Step 2 done: Added tests/smoke.test.ts and verified npm test passes (vitest run, 1 test). Test script already present in package.json.
+- 2026-11-30 15:45 Step 3 done: Created src/core/maze.ts: seeded mulberry32 PRNG, recursive-backtracker maze generation (entrance 0,0 / exit bottom-right), cellIndex/isOpen helpers. Added tests/maze.test.ts (determinism, seed difference, connectivity, entrance/exit) — initially failed (module missing), now passes; full suite 5/5.
