@@ -4,6 +4,8 @@
 import { generateMaze, isOpen, type Maze } from './maze';
 import { createWater, stepWater, isFlooded, type WaterState } from './water';
 import { generateCurrents, currentAt, movementCost, pushDirection, type Currents } from './currents';
+import { getPreset, type Difficulty } from './difficulty';
+import { computeHint, type Hint } from './hint';
 
 export type Dir = 'n' | 's' | 'e' | 'w';
 export type EngineStatus = 'playing' | 'won' | 'lost';
@@ -17,6 +19,7 @@ export interface EngineOptions {
   currentDensity?: number;
   currentStrength?: number;
   pushThreshold?: number;   // strength at which a current pushes the player (default 0.5)
+  difficulty?: Difficulty;  // preset name; explicit options override preset values
 }
 
 export interface PlayerState {
@@ -48,10 +51,13 @@ export interface EngineSnapshot {
   deaths: number;
   moves: number;
   pushThreshold: number;
+  difficulty: Difficulty | null;
+  hint: Hint;
 }
 
 export interface Engine {
   snapshot(): EngineSnapshot;
+  hint(): Hint;
   step(dt: number): EngineEvent[];
   setInput(dir: Dir): EngineEvent[];
   restart(): EngineEvent[];
@@ -67,16 +73,21 @@ const DIRS: Record<Dir, { dx: number; dy: number }> = {
 };
 
 export function createEngine(opts: EngineOptions): Engine {
+  const preset = opts.difficulty ? getPreset(opts.difficulty) : null;
+  const riseRate = opts.riseRate ?? preset?.riseRate;
+  const currentDensity = opts.currentDensity ?? preset?.currentDensity;
+  const currentStrength = opts.currentStrength ?? preset?.currentStrength;
+  const pushThreshold = opts.pushThreshold ?? preset?.pushThreshold ?? 0.5;
+  const maxLevel = opts.maxLevel ?? preset?.maxLevel;
   const maze = generateMaze({ seed: opts.seed, cols: opts.cols, rows: opts.rows });
-  const water = createWater({ rows: opts.rows, riseRate: opts.riseRate, maxLevel: opts.maxLevel });
+  const water = createWater({ rows: opts.rows, riseRate, maxLevel });
   let currents = generateCurrents({
     cols: opts.cols,
     rows: opts.rows,
     seed: opts.seed,
-    density: opts.currentDensity,
-    strength: opts.currentStrength,
+    density: currentDensity,
+    strength: currentStrength,
   });
-  const pushThreshold = opts.pushThreshold ?? 0.5;
 
   let player: PlayerState = { ...maze.entrance };
   let status: EngineStatus = 'playing';
@@ -85,7 +96,19 @@ export function createEngine(opts: EngineOptions): Engine {
   let deaths = 0;
   let moves = 0;
   let waterState: WaterState = water;
+  let prevHintPath: Dir[] | null = null;
   const listeners = new Set<(e: EngineEvent) => void>();
+
+  function peekHint(): Hint {
+    return computeHint(maze, waterState, currents, player, prevHintPath);
+  }
+
+  function commitHint(): Hint {
+    const h = peekHint();
+    prevHintPath = h.path;
+    return h;
+  }
+
 
   function emit(e: EngineEvent): EngineEvent {
     for (const fn of listeners) fn(e);
@@ -124,6 +147,7 @@ export function createEngine(opts: EngineOptions): Engine {
         }
       }
       events.push(...checkEnd());
+      commitHint();
     }
     return events;
   }
@@ -165,6 +189,7 @@ export function createEngine(opts: EngineOptions): Engine {
     }
 
     events.push(...checkEnd());
+    commitHint();
     return events;
   }
 
@@ -177,6 +202,7 @@ export function createEngine(opts: EngineOptions): Engine {
     waterState = createWater({ rows: maze.rows, riseRate: water.riseRate, maxLevel: water.maxLevel });
     const events: EngineEvent[] = [];
     events.push(emit({ type: 'move', x: player.x, y: player.y, time }));
+    prevHintPath = null;
     return events;
   }
 
@@ -195,6 +221,8 @@ export function createEngine(opts: EngineOptions): Engine {
       deaths,
       moves,
       pushThreshold,
+      difficulty: opts.difficulty ?? null,
+      hint: peekHint(),
     };
   }
 
@@ -207,10 +235,12 @@ export function createEngine(opts: EngineOptions): Engine {
     moves = snap.moves;
     waterState = { ...snap.water };
     currents = snap.currents;
+    prevHintPath = snap.hint ? snap.hint.path : null;
   }
 
   return {
     snapshot, step, setInput, restart, __restore,
+    hint: commitHint,
     subscribe: (fn) => { listeners.add(fn); return () => listeners.delete(fn); },
   };
 }
@@ -223,6 +253,7 @@ export function restoreEngine(snap: EngineSnapshot): Engine {
     riseRate: snap.water.riseRate,
     maxLevel: snap.water.maxLevel,
     pushThreshold: snap.pushThreshold,
+    difficulty: snap.difficulty ?? undefined,
   });
   engine.__restore(snap);
   return engine;

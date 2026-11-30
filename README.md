@@ -26,7 +26,8 @@ npm run preview  # preview the production build
 - Water rises from the bottom of the maze over time; flooded cells are impassable.
 - Directional currents flow through cells: they change movement cost and strong currents physically push the player one cell.
 - Reach the exit before the water floods you. Score comes from movement cost; deaths are recorded; best score persists in `localStorage`.
-- The HUD shows timer, score, best score, water level %, deaths, and a restart button.
+- The HUD shows timer, score, best score, water level %, deaths, a live best-path hint (next direction + path length, with a reroute flash when the path changes), and a restart button.
+- Difficulty presets (easy / medium / hard) are selectable in the UI and via `?difficulty=` URL param; explicit engine options override preset values.
 
 ## Architecture
 
@@ -37,6 +38,8 @@ src/
     water.ts       rising water level + flood traversability
     currents.ts    directional current fields + movement cost + push
     engine.ts      composes maze/water/currents/player; events; snapshot
+    difficulty.ts  easy/medium/hard presets (rise rate, current density/strength, push threshold)
+    hint.ts        live best-path (Dijkstra) + reroute detection
     replay.ts      deterministic seeded replay (createReplay/replay)
     index.ts       plugin entry point (exports createEngine + types)
   ui/
@@ -56,7 +59,9 @@ Import the engine as an ES module — a browser page, extension, or desktop shel
 import { createEngine, restoreEngine, createReplay, replay, replaySnapshot } from 'tidemaze';
 // or from source: import { createEngine } from './src/core/index';
 
-const engine = createEngine({ seed: 42, cols: 16, rows: 12, riseRate: 0.18, currentDensity: 0.4 });
+const engine = createEngine({ seed: 42, cols: 16, rows: 12, difficulty: 'medium' });
+// or explicit options: createEngine({ seed: 42, cols: 16, rows: 12, riseRate: 0.18, currentDensity: 0.4 });
+// hint: engine.hint() -> { path, length, cost, reachable, reroute }
 
 engine.subscribe((e) => console.log(e.type, e.x, e.y)); // move/push/blocked/win/lost/flood
 

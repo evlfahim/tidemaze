@@ -12,6 +12,12 @@ export { generateCurrents, currentAt, movementCost, pushDirection } from './curr
 export type { Currents, CurrentCell, CurrentDir, CurrentsOptions } from './currents';
 
 export { createEngine, restoreEngine } from './engine';
+
+export { DIFFICULTY_PRESETS, getPreset, isDifficulty } from './difficulty';
+export type { Difficulty, DifficultyPreset } from './difficulty';
+
+export { bestPath, computeHint } from './hint';
+export type { Hint } from './hint';
 export type {
   Engine, EngineOptions, EngineSnapshot, EngineEvent, EngineEventType,
   EngineStatus, PlayerState, Dir,

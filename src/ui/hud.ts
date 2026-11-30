@@ -45,6 +45,7 @@ export function createHUD(root: HTMLElement, onRestart: () => void): HUD {
     <div class="hud-group">
       <div class="hud-item"><span class="hud-label">Water</span><span id="hud-water" class="hud-value">0%</span></div>
       <div class="hud-item"><span class="hud-label">Deaths</span><span id="hud-deaths" class="hud-value">0</span></div>
+      <div class="hud-item"><span class="hud-label">Hint</span><span id="hud-hint" class="hud-value">—</span></div>
       <button id="hud-restart" type="button">Restart</button>
     </div>
   `;
@@ -55,6 +56,7 @@ export function createHUD(root: HTMLElement, onRestart: () => void): HUD {
   const bestEl = el.querySelector<HTMLSpanElement>('#hud-best')!;
   const waterEl = el.querySelector<HTMLSpanElement>('#hud-water')!;
   const deathsEl = el.querySelector<HTMLSpanElement>('#hud-deaths')!;
+  const hintEl = el.querySelector<HTMLSpanElement>('#hud-hint')!;
   const restartBtn = el.querySelector<HTMLButtonElement>('#hud-restart')!;
 
   let best = loadBest();
@@ -70,6 +72,11 @@ export function createHUD(root: HTMLElement, onRestart: () => void): HUD {
     const pct = max > 0 ? Math.min(100, Math.round((snap.water.level / max) * 100)) : 0;
     waterEl.textContent = `${pct}%`;
     waterEl.classList.toggle('danger', pct >= 75);
+    if (snap.hint) {
+      if (!snap.hint.reachable) hintEl.textContent = 'blocked';
+      else hintEl.textContent = `${snap.hint.path[0]?.toUpperCase() ?? '—'} · ${snap.hint.length}`;
+      hintEl.classList.toggle('reroute', snap.hint.reroute);
+    }
     if (snap.score > best) {
       best = snap.score;
       bestEl.textContent = String(best);

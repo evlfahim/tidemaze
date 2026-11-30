@@ -31,3 +31,10 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 .hud-value.danger { color: #ff6b6b; }
 #hud-restart { font: inherit; font-weight: 700; color: var(--bg); background: var(--accent); border: none; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
 #hud-restart:active { transform: translateY(1px); }
+
+.hud-value.reroute { color: #ff6b6b; animation: reroute-pulse 0.6s ease-out; }
+@keyframes reroute-pulse { 0% { transform: scale(1.25); } 100% { transform: scale(1); } }
+#difficulty-picker { display: flex; gap: 6px; align-items: center; }
+#difficulty-picker .picker-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.6; }
+#difficulty-picker button { font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 8px; border: 1px solid #1f3a52; background: var(--panel); color: var(--text); cursor: pointer; }
+#difficulty-picker button.active { background: var(--accent); color: var(--bg); font-weight: 700; }

@@ -1,10 +1,14 @@
 import './style.css';
 import { createEngine, type Dir, type EngineSnapshot } from './core/engine';
+import { isDifficulty, type Difficulty } from './core/difficulty';
 import { createRenderer } from './ui/render';
 import { createHUD } from './ui/hud';
 
+const params = new URLSearchParams(location.search);
+const urlDiff = params.get('difficulty');
+const initialDiff: Difficulty = isDifficulty(urlDiff) ? urlDiff : 'medium';
 const SEED = (Date.now() ^ 0x5eed) >>> 0;
-const engine = createEngine({ seed: SEED, cols: 16, rows: 12, riseRate: 0.18, currentDensity: 0.4 });
+let engine = createEngine({ seed: SEED, cols: 16, rows: 12, difficulty: initialDiff });
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = `
@@ -17,11 +21,29 @@ app.innerHTML = `
     <button class="down" data-dir="s" aria-label="down">▼</button>
     <button class="right" data-dir="e" aria-label="right">▶</button>
   </div>
+  <div id="difficulty-picker">
+    <span class="picker-label">Difficulty</span>
+    <button data-diff="easy">Easy</button>
+    <button data-diff="medium">Medium</button>
+    <button data-diff="hard">Hard</button>
+  </div>
   <div id="hint">Arrow keys / WASD to move · R to restart</div>
 `;
 
 const canvas = document.querySelector<HTMLCanvasElement>('#game-canvas')!;
 const hud = createHUD(document.querySelector<HTMLDivElement>('#hud-slot')!, () => restart());
+
+function setDifficulty(d: Difficulty) {
+  engine = createEngine({ seed: SEED, cols: 16, rows: 12, difficulty: d });
+  document.querySelectorAll<HTMLButtonElement>('#difficulty-picker button').forEach(b =>
+    b.classList.toggle('active', b.dataset.diff === d));
+  render(engine.snapshot());
+}
+document.querySelectorAll<HTMLButtonElement>('#difficulty-picker button').forEach(b => {
+  b.addEventListener('click', () => setDifficulty(b.dataset.diff as Difficulty));
+});
+document.querySelectorAll<HTMLButtonElement>('#difficulty-picker button').forEach(b =>
+  b.classList.toggle('active', b.dataset.diff === initialDiff));
 const statusLine = document.querySelector<HTMLDivElement>('#status-line')!;
 const renderer = createRenderer(canvas);
 
@@ -37,6 +59,7 @@ function restart() {
   engine.restart();
   render(engine.snapshot());
 }
+
 // restart is referenced by hud before definition; hoist via function declaration (already hoisted)
 
 // keyboard input

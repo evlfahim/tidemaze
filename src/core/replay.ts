@@ -1,6 +1,7 @@
 // Deterministic seeded replay: record commands, replay them into a fresh engine.
 
 import { createEngine, type Engine, type EngineOptions, type Dir } from './engine';
+import type { Difficulty } from './difficulty';
 
 export type ReplayCommand =
   | { t: 'step'; dt: number }
@@ -16,6 +17,7 @@ export interface Replay {
   currentDensity?: number;
   currentStrength?: number;
   pushThreshold?: number;
+  difficulty?: Difficulty;
   commands: ReplayCommand[];
 }
 
@@ -29,6 +31,7 @@ export function createReplay(opts: EngineOptions, commands: ReplayCommand[] = []
     currentDensity: opts.currentDensity,
     currentStrength: opts.currentStrength,
     pushThreshold: opts.pushThreshold,
+    difficulty: opts.difficulty,
     commands: [...commands],
   };
 }
@@ -43,6 +46,7 @@ export function replay(r: Replay): Engine {
     currentDensity: r.currentDensity,
     currentStrength: r.currentStrength,
     pushThreshold: r.pushThreshold,
+    difficulty: r.difficulty,
   });
   for (const cmd of r.commands) {
     if (cmd.t === 'step') engine.step(cmd.dt);
