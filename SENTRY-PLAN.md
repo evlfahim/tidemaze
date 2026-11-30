@@ -34,7 +34,7 @@ Keep src/core/ engine UI-agnostic (createEngine, step, setInput, events, snapsho
 - [x] 5. Create src/core/currents.ts for directional current fields and movement cost with unit tests: npm test
 - [x] 6. Create src/core/engine.ts that composes maze, water, currents, player state, and events: npm test
 - [x] 7. Add deterministic seeded replay snapshot/restore and test that identical seeds produce identical states: npm test
-- [ ] 8. Build src/ui/render.ts canvas renderer for maze, water, currents, player, and legend: npm run dev
+- [x] 8. Build src/ui/render.ts canvas renderer for maze, water, currents, player, and legend: npm run dev
 - [ ] 9. Wire keyboard/touch input and game loop in src/main.ts with a playable browser build: npm run build
 - [ ] 10. Add HUD for timer, score, water level, restart, and best score with a manual checklist: npm run dev
 - [ ] 11. Add plugin entry point src/core/index.ts exporting createEngine and types; verify import in a tiny consumer test: npm test
