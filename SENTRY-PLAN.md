@@ -27,7 +27,7 @@ TypeScript + Vite + Vitest; plain DOM/Canvas UI, no paid services; optional Taur
 Keep src/core/ engine UI-agnostic (createEngine, step, setInput, events, snapshot); expose as an ES module plugin that a browser page, extension, or desktop shell can import and render with its own UI.
 
 ## Steps
-- [ ] 1. Set up Vite + TypeScript project and install Vitest: npm create vite@latest tidemaze -- --template vanilla-ts && cd tidemaze && npm install && npm install -D vitest
+- [x] 1. Set up Vite + TypeScript project and install Vitest: npm create vite@latest tidemaze -- --template vanilla-ts && cd tidemaze && npm install && npm install -D vitest
 - [ ] 2. Add test script and a smoke test: npm pkg set scripts.test="vitest run" && npm test
 - [ ] 3. Create src/core/maze.ts with seeded maze generation and a failing/passing unit test: npm test
 - [ ] 4. Create src/core/water.ts for rising water levels and flood traversability with unit tests: npm test
