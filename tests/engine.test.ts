@@ -71,3 +71,30 @@ describe('engine', () => {
     expect(count).toBeGreaterThan(0);
   });
 });
+
+describe('restart semantics', () => {
+  it('emits a single restart event and resets deaths/score/time/moves', () => {
+    const e = createEngine({ seed: 7, cols: 8, rows: 8, riseRate: 10 });
+    for (let i = 0; i < 20; i++) e.step(1); // flood player -> lost, deaths=1
+    const before = e.snapshot();
+    expect(before.deaths).toBeGreaterThan(0);
+    const events = e.restart();
+    expect(events).toHaveLength(1);
+    expect(events[0].type).toBe('restart');
+    const s = e.snapshot();
+    expect(s.deaths).toBe(0);
+    expect(s.score).toBe(0);
+    expect(s.time).toBe(0);
+    expect(s.moves).toBe(0);
+    expect(s.status).toBe('playing');
+    expect(s.player).toEqual({ x: 0, y: 0 });
+  });
+
+  it('restart event is delivered to subscribers', () => {
+    const e = createEngine({ seed: 1, cols: 8, rows: 8 });
+    const seen: string[] = [];
+    e.subscribe(ev => seen.push(ev.type));
+    e.restart();
+    expect(seen).toContain('restart');
+  });
+});

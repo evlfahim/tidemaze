@@ -27,7 +27,7 @@ export interface PlayerState {
   y: number;
 }
 
-export type EngineEventType = 'move' | 'push' | 'blocked' | 'win' | 'lost' | 'flood';
+export type EngineEventType = 'move' | 'push' | 'blocked' | 'win' | 'lost' | 'flood' | 'restart';
 
 export interface EngineEvent {
   type: EngineEventType;
@@ -198,10 +198,11 @@ export function createEngine(opts: EngineOptions): Engine {
     status = 'playing';
     time = 0;
     score = 0;
+    deaths = 0;
     moves = 0;
     waterState = createWater({ rows: maze.rows, riseRate: water.riseRate, maxLevel: water.maxLevel });
     const events: EngineEvent[] = [];
-    events.push(emit({ type: 'move', x: player.x, y: player.y, time }));
+    events.push(emit({ type: 'restart', x: player.x, y: player.y, time }));
     prevHintPath = null;
     return events;
   }

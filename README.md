@@ -83,7 +83,8 @@ Engine surface:
 - `createEngine(opts)` → `{ snapshot(), step(dt), setInput(dir), restart(), subscribe(fn), __restore(snap) }`
 - `restoreEngine(snap)` → engine rebuilt from a snapshot
 - `snapshot()` → plain JSON-serializable `EngineSnapshot` (seed, maze, water, currents, player, status, time, score, deaths, moves)
-- Events: `move`, `push`, `blocked`, `win`, `lost`, `flood`
+- Events: `move`, `push`, `blocked`, `win`, `lost`, `flood`, `restart`
+- `restart()` resets the run: player back to the entrance, time/score/moves/deaths back to 0, water re-created at level 0, status back to `playing`, hint path cleared. It emits a single `restart` event (delivered to subscribers and returned). Deaths are per-run: they count losses since the last restart and are reset by `restart()`.
 - Deterministic: identical seeds + identical command sequences produce identical states.
 
 ## Desktop build notes
