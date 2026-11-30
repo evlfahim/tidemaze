@@ -38,7 +38,7 @@ export function resetWater(w: WaterState, initialLevel = 0): WaterState {
 
 // A cell is flooded when the water surface has risen past its row.
 // Water fills from the bottom: row rows-1 is flooded first.
-export function isFlooded(w: WaterState, x: number, y: number): boolean {
+export function isFlooded(w: WaterState, _x: number, y: number): boolean {
   if (y < 0 || y >= w.rows) return true; // out of bounds counts as flooded
   return cellWaterFraction(w, y) > 0;
 }
