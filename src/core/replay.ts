@@ -1,7 +1,7 @@
 // Deterministic seeded replay: record commands, replay them into a fresh engine.
 
-import { createEngine, type Engine, type EngineOptions, type Dir } from './engine';
-import type { Difficulty } from './difficulty';
+import { createEngine, type Engine, type EngineOptions, type Dir } from './engine.js';
+import type { Difficulty } from './difficulty.js';
 
 export type ReplayCommand =
   | { t: 'step'; dt: number }

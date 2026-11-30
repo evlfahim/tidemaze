@@ -1,11 +1,11 @@
 // Engine: composes maze, water, currents, player state and events.
 // UI-agnostic: no DOM, no timers — the caller drives step(dt).
 
-import { generateMaze, isOpen, type Maze } from './maze';
-import { createWater, stepWater, isFlooded, type WaterState } from './water';
-import { generateCurrents, currentAt, movementCost, pushDirection, type Currents } from './currents';
-import { getPreset, type Difficulty } from './difficulty';
-import { computeHint, type Hint } from './hint';
+import { generateMaze, isOpen, type Maze } from './maze.js';
+import { createWater, stepWater, isFlooded, type WaterState } from './water.js';
+import { generateCurrents, currentAt, movementCost, pushDirection, type Currents } from './currents.js';
+import { getPreset, type Difficulty } from './difficulty.js';
+import { computeHint, type Hint } from './hint.js';
 
 export type Dir = 'n' | 's' | 'e' | 'w';
 export type EngineStatus = 'playing' | 'won' | 'lost';

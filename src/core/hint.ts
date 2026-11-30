@@ -2,10 +2,10 @@
 // using current-aware movement cost. Reroute detection compares the
 // current best path to the previous one.
 
-import { isOpen, type Maze } from './maze';
-import { isFlooded, type WaterState } from './water';
-import { movementCost, type Currents } from './currents';
-import type { Dir } from './engine';
+import { isOpen, type Maze } from './maze.js';
+import { isFlooded, type WaterState } from './water.js';
+import { movementCost, type Currents } from './currents.js';
+import type { Dir } from './engine.js';
 
 export interface Hint {
   path: Dir[];          // directions from player to exit

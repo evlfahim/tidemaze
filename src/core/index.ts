@@ -2,26 +2,26 @@
 // UI-agnostic engine: a browser page, extension, or desktop shell can import
 // this module and render with its own UI.
 
-export { generateMaze, mulberry32 } from './maze';
-export type { Maze, MazeCell, MazeOptions } from './maze';
+export { generateMaze, mulberry32 } from './maze.js';
+export type { Maze, MazeCell, MazeOptions } from './maze.js';
 
-export { createWater, stepWater, resetWater, isFlooded, isTraversable, cellWaterFraction } from './water';
-export type { WaterState, WaterOptions } from './water';
+export { createWater, stepWater, resetWater, isFlooded, isTraversable, cellWaterFraction } from './water.js';
+export type { WaterState, WaterOptions } from './water.js';
 
-export { generateCurrents, currentAt, movementCost, pushDirection } from './currents';
-export type { Currents, CurrentCell, CurrentDir, CurrentsOptions } from './currents';
+export { generateCurrents, currentAt, movementCost, pushDirection } from './currents.js';
+export type { Currents, CurrentCell, CurrentDir, CurrentsOptions } from './currents.js';
 
-export { createEngine, restoreEngine } from './engine';
+export { createEngine, restoreEngine } from './engine.js';
 
-export { DIFFICULTY_PRESETS, getPreset, isDifficulty } from './difficulty';
-export type { Difficulty, DifficultyPreset } from './difficulty';
+export { DIFFICULTY_PRESETS, getPreset, isDifficulty } from './difficulty.js';
+export type { Difficulty, DifficultyPreset } from './difficulty.js';
 
-export { bestPath, computeHint } from './hint';
-export type { Hint } from './hint';
+export { bestPath, computeHint } from './hint.js';
+export type { Hint } from './hint.js';
 export type {
   Engine, EngineOptions, EngineSnapshot, EngineEvent, EngineEventType,
   EngineStatus, PlayerState, Dir,
-} from './engine';
+} from './engine.js';
 
-export { createReplay, replay, replaySnapshot } from './replay';
-export type { Replay, ReplayCommand } from './replay';
+export { createReplay, replay, replaySnapshot } from './replay.js';
+export type { Replay, ReplayCommand } from './replay.js';

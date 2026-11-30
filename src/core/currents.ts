@@ -1,7 +1,7 @@
 // Directional current fields: each cell has a direction and strength.
 // Currents alter movement cost (and can push the player).
 
-import { mulberry32 } from './maze';
+import { mulberry32 } from './maze.js';
 
 export type CurrentDir = 'n' | 's' | 'e' | 'w' | 'none';
 

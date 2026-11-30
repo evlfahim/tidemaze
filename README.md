@@ -8,7 +8,7 @@ A seeded browser maze where rising water and moving currents constantly change t
 npm install
 npm run dev      # start the dev server
 npm test         # run the test suite (Vitest)
-npm run build    # type-check + production build (dist/)
+npm run build    # type-check + production build (build/) + plugin build (dist/)
 npm run preview  # preview the production build
 ```
 
@@ -41,7 +41,7 @@ src/
     difficulty.ts  easy/medium/hard presets (rise rate, current density/strength, push threshold)
     hint.ts        live best-path (Dijkstra) + reroute detection
     replay.ts      deterministic seeded replay (createReplay/replay)
-    index.ts       plugin entry point (exports createEngine + types)
+    index.ts       plugin entry point (exports createEngine + types); compiled to dist/ by `npm run build:plugin`
   ui/
     render.ts      canvas renderer (maze, water, currents, player, legend)
     hud.ts         HUD (timer, score, best, water %, deaths, restart)
@@ -90,9 +90,9 @@ Engine surface:
 
 The core engine is plain TypeScript with zero DOM dependencies, so it can be embedded in a desktop shell:
 
-- **Tauri**: add `@tauri-apps/cli`, point the frontend at the Vite build (`dist/`), and load the same `src/main.ts` (or a thin shell that imports `src/core/index.ts`). The engine needs no changes.
-- **Electron**: load the built `dist/` in a `BrowserWindow`; the canvas renderer and HUD work unchanged.
-- **Plugin reuse**: because `src/core/index.ts` exports only plain functions and types, the same engine can be imported by a VS Code extension, a Figma plugin, or a Node script (e.g. for headless replays via `replaySnapshot`).
+- **Tauri**: add `@tauri-apps/cli`, point the frontend at the Vite build (`build/`), and load the same `src/main.ts` (or a thin shell that imports `src/core/index.ts`). The engine needs no changes.
+- **Electron**: load the built `build/` in a `BrowserWindow`; the canvas renderer and HUD work unchanged.
+- **Plugin reuse**: because `src/core/index.ts` exports only plain functions and types, the same engine can be imported by a VS Code extension, a Figma plugin, or a Node script (e.g. for headless replays via `replaySnapshot`). The package ships compiled ESM + `.d.ts` in `dist/` (`main`/`module`/`types`/`exports` point at it), so `import { createEngine } from 'tidemaze'` works in Node and bundlers.
 
 ## Tests
 
