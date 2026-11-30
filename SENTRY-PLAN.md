@@ -42,4 +42,4 @@ Keep src/core/ engine UI-agnostic (createEngine, step, setInput, events, snapsho
 - [x] 13. Implement difficulty presets and a live best-path/rerouting hint in src/core and surface it in the HUD, then update README to match.
 - [x] 14. Fix package.json exports/main/types/module (build or point to compiled JS + .d.ts) and verify a real Node/bundler import of the plugin entry.
 - [x] 15. Make restart() emit a clean event, document/reset deaths behavior, and add a test for it.
-- [ ] 16. Add a real browser smoke check (or Playwright) for HUD/canvas/best-score persistence and a minimal Tauri/Electron build note with evidence.
+- [x] 16. Add a real browser smoke check (or Playwright) for HUD/canvas/best-score persistence and a minimal Tauri/Electron build note with evidence.

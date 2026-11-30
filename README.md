@@ -10,6 +10,8 @@ npm run dev      # start the dev server
 npm test         # run the test suite (Vitest)
 npm run build    # type-check + production build (build/) + plugin build (dist/)
 npm run preview  # preview the production build
+npm run smoke    # real-browser smoke check (Playwright) — run build first
+npm run desktop  # launch the Electron shell (needs a display; use xvfb-run headless)
 ```
 
 ## Controls
@@ -87,12 +89,16 @@ Engine surface:
 - `restart()` resets the run: player back to the entrance, time/score/moves/deaths back to 0, water re-created at level 0, status back to `playing`, hint path cleared. It emits a single `restart` event (delivered to subscribers and returned). Deaths are per-run: they count losses since the last restart and are reset by `restart()`.
 - Deterministic: identical seeds + identical command sequences produce identical states.
 
+## Browser smoke check
+
+`npm run smoke` builds nothing itself — run `npm run build` first — then serves `build/` on a local port and drives it with Playwright (Chromium). It verifies: HUD elements visible, canvas renders non-blank pixels, no page errors, timer ticks after input, best-score persists across reload, and the restart button works. 10/10 checks pass.
+
 ## Desktop build notes
 
 The core engine is plain TypeScript with zero DOM dependencies, so it can be embedded in a desktop shell:
 
+- **Electron** (verified): `electron/main.cjs` loads the built `build/index.html` in a `BrowserWindow`. Run `npm run desktop` (requires a display; in headless CI use `xvfb-run -a npm run desktop`). Verified in this repo: `npx electron . --no-sandbox` launches under `xvfb-run` and the app starts (Electron v45.5.0).
 - **Tauri**: add `@tauri-apps/cli`, point the frontend at the Vite build (`build/`), and load the same `src/main.ts` (or a thin shell that imports `src/core/index.ts`). The engine needs no changes.
-- **Electron**: load the built `build/` in a `BrowserWindow`; the canvas renderer and HUD work unchanged.
 - **Plugin reuse**: because `src/core/index.ts` exports only plain functions and types, the same engine can be imported by a VS Code extension, a Figma plugin, or a Node script (e.g. for headless replays via `replaySnapshot`). The package ships compiled ESM + `.d.ts` in `dist/` (`main`/`module`/`types`/`exports` point at it), so `import { createEngine } from 'tidemaze'` works in Node and bundlers.
 
 ## Tests
