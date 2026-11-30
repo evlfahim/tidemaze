@@ -22,3 +22,12 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 #dpad .right { grid-column: 3; grid-row: 2; }
 @media (hover: hover) and (pointer: fine) { #dpad { display: none; } }
 #hint { font-size: 12px; opacity: 0.6; text-align: center; }
+#hud-slot { width: min(96vw, 720px); }
+#hud { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--panel); border: 1px solid #1f3a52; border-radius: 10px; padding: 8px 12px; }
+.hud-group { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.hud-item { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
+.hud-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.6; }
+.hud-value { font-size: 18px; font-weight: 700; color: var(--accent2); font-variant-numeric: tabular-nums; }
+.hud-value.danger { color: #ff6b6b; }
+#hud-restart { font: inherit; font-weight: 700; color: var(--bg); background: var(--accent); border: none; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+#hud-restart:active { transform: translateY(1px); }

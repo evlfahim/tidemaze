@@ -1,12 +1,14 @@
 import './style.css';
 import { createEngine, type Dir, type EngineSnapshot } from './core/engine';
 import { createRenderer } from './ui/render';
+import { createHUD } from './ui/hud';
 
 const SEED = (Date.now() ^ 0x5eed) >>> 0;
 const engine = createEngine({ seed: SEED, cols: 16, rows: 12, riseRate: 0.18, currentDensity: 0.4 });
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = `
+  <div id="hud-slot"></div>
   <div id="game-wrap"><canvas id="game-canvas"></canvas></div>
   <div id="status-line"></div>
   <div id="dpad">
@@ -19,11 +21,13 @@ app.innerHTML = `
 `;
 
 const canvas = document.querySelector<HTMLCanvasElement>('#game-canvas')!;
+const hud = createHUD(document.querySelector<HTMLDivElement>('#hud-slot')!, () => restart());
 const statusLine = document.querySelector<HTMLDivElement>('#status-line')!;
 const renderer = createRenderer(canvas);
 
 function render(snap: EngineSnapshot) {
   renderer.render(snap);
+  hud.update(snap);
   if (snap.status === 'won') statusLine.innerHTML = '<span class="win">You reached the exit! Press R to restart</span>';
   else if (snap.status === 'lost') statusLine.innerHTML = '<span class="lost">Flooded! Press R to restart</span>';
   else statusLine.textContent = '';
@@ -33,6 +37,7 @@ function restart() {
   engine.restart();
   render(engine.snapshot());
 }
+// restart is referenced by hud before definition; hoist via function declaration (already hoisted)
 
 // keyboard input
 const KEY_DIRS: Record<string, Dir> = {
@@ -90,5 +95,6 @@ if (import.meta.hot) {
     cancelAnimationFrame(raf);
     window.removeEventListener('resize', onResize);
     renderer.destroy();
+    hud.destroy();
   });
 }
