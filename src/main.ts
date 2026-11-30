@@ -1,60 +1,94 @@
-import './style.css'
-import heroImg from './assets/hero.png'
-import typescriptLogo from './assets/typescript.svg'
-import viteLogo from './assets/vite.svg'
-import { setupCounter } from './counter.ts'
+import './style.css';
+import { createEngine, type Dir, type EngineSnapshot } from './core/engine';
+import { createRenderer } from './ui/render';
 
-document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
-<section id="center">
-  <div class="hero">
-    <img src="${heroImg}" class="base" width="170" height="179">
-    <img src="${typescriptLogo}" class="framework" alt="TypeScript logo"/>
-    <img src="${viteLogo}" class="vite" alt="Vite logo" />
+const SEED = (Date.now() ^ 0x5eed) >>> 0;
+const engine = createEngine({ seed: SEED, cols: 16, rows: 12, riseRate: 0.18, currentDensity: 0.4 });
+
+const app = document.querySelector<HTMLDivElement>('#app')!;
+app.innerHTML = `
+  <div id="game-wrap"><canvas id="game-canvas"></canvas></div>
+  <div id="status-line"></div>
+  <div id="dpad">
+    <button class="up" data-dir="n" aria-label="up">▲</button>
+    <button class="left" data-dir="w" aria-label="left">◀</button>
+    <button class="down" data-dir="s" aria-label="down">▼</button>
+    <button class="right" data-dir="e" aria-label="right">▶</button>
   </div>
-  <div>
-    <h1>Get started</h1>
-    <p>Edit <code>src/main.ts</code> and save to test <code>HMR</code></p>
-  </div>
-  <button id="counter" type="button" class="counter"></button>
-</section>
+  <div id="hint">Arrow keys / WASD to move · R to restart</div>
+`;
 
-<div class="ticks"></div>
+const canvas = document.querySelector<HTMLCanvasElement>('#game-canvas')!;
+const statusLine = document.querySelector<HTMLDivElement>('#status-line')!;
+const renderer = createRenderer(canvas);
 
-<section id="next-steps">
-  <div id="docs">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#documentation-icon"></use></svg>
-    <h2>Documentation</h2>
-    <p>Your questions, answered</p>
-    <ul>
-      <li>
-        <a href="https://vite.dev/" target="_blank">
-          <img class="logo" src="${viteLogo}" alt="" />
-          Explore Vite
-        </a>
-      </li>
-      <li>
-        <a href="https://www.typescriptlang.org" target="_blank">
-          <img class="button-icon" src="${typescriptLogo}" alt="">
-          Learn more
-        </a>
-      </li>
-    </ul>
-  </div>
-  <div id="social">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#social-icon"></use></svg>
-    <h2>Connect with us</h2>
-    <p>Join the Vite community</p>
-    <ul>
-      <li><a href="https://github.com/vitejs/vite" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#github-icon"></use></svg>GitHub</a></li>
-      <li><a href="https://chat.vite.dev/" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#discord-icon"></use></svg>Discord</a></li>
-      <li><a href="https://x.com/vite_js" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#x-icon"></use></svg>X.com</a></li>
-      <li><a href="https://bsky.app/profile/vite.dev" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#bluesky-icon"></use></svg>Bluesky</a></li>
-    </ul>
-  </div>
-</section>
+function render(snap: EngineSnapshot) {
+  renderer.render(snap);
+  if (snap.status === 'won') statusLine.innerHTML = '<span class="win">You reached the exit! Press R to restart</span>';
+  else if (snap.status === 'lost') statusLine.innerHTML = '<span class="lost">Flooded! Press R to restart</span>';
+  else statusLine.textContent = '';
+}
 
-<div class="ticks"></div>
-<section id="spacer"></section>
-`
+function restart() {
+  engine.restart();
+  render(engine.snapshot());
+}
 
-setupCounter(document.querySelector<HTMLButtonElement>('#counter')!)
+// keyboard input
+const KEY_DIRS: Record<string, Dir> = {
+  ArrowUp: 'n', ArrowDown: 's', ArrowLeft: 'w', ArrowRight: 'e',
+  w: 'n', s: 's', a: 'w', d: 'e', W: 'n', S: 's', A: 'w', D: 'e',
+};
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'r' || e.key === 'R') { restart(); return; }
+  const dir = KEY_DIRS[e.key];
+  if (dir) { e.preventDefault(); engine.setInput(dir); render(engine.snapshot()); }
+});
+
+// touch dpad
+document.querySelectorAll<HTMLButtonElement>('#dpad button').forEach((btn) => {
+  const dir = btn.dataset.dir as Dir;
+  const press = (ev: Event) => { ev.preventDefault(); engine.setInput(dir); render(engine.snapshot()); };
+  btn.addEventListener('pointerdown', press);
+});
+
+// swipe on canvas
+let touchStart: { x: number; y: number } | null = null;
+canvas.addEventListener('pointerdown', (e) => { touchStart = { x: e.clientX, y: e.clientY }; });
+canvas.addEventListener('pointerup', (e) => {
+  if (!touchStart) return;
+  const dx = e.clientX - touchStart.x;
+  const dy = e.clientY - touchStart.y;
+  touchStart = null;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return;
+  const dir: Dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'e' : 'w') : (dy > 0 ? 's' : 'n');
+  engine.setInput(dir);
+  render(engine.snapshot());
+});
+
+// game loop
+let last = performance.now();
+let raf = 0;
+function loop(now: number) {
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  engine.step(dt);
+  render(engine.snapshot());
+  raf = requestAnimationFrame(loop);
+}
+
+function onResize() { renderer.resize(); render(engine.snapshot()); }
+window.addEventListener('resize', onResize);
+
+renderer.resize();
+render(engine.snapshot());
+raf = requestAnimationFrame(loop);
+
+// cleanup (HMR / unmount)
+if (import.meta.hot) {
+  import.meta.hot.dispose(() => {
+    cancelAnimationFrame(raf);
+    window.removeEventListener('resize', onResize);
+    renderer.destroy();
+  });
+}
