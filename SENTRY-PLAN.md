@@ -28,7 +28,7 @@ Keep src/core/ engine UI-agnostic (createEngine, step, setInput, events, snapsho
 
 ## Steps
 - [x] 1. Set up Vite + TypeScript project and install Vitest: npm create vite@latest tidemaze -- --template vanilla-ts && cd tidemaze && npm install && npm install -D vitest
-- [ ] 2. Add test script and a smoke test: npm pkg set scripts.test="vitest run" && npm test
+- [x] 2. Add test script and a smoke test: npm pkg set scripts.test="vitest run" && npm test
 - [ ] 3. Create src/core/maze.ts with seeded maze generation and a failing/passing unit test: npm test
 - [ ] 4. Create src/core/water.ts for rising water levels and flood traversability with unit tests: npm test
 - [ ] 5. Create src/core/currents.ts for directional current fields and movement cost with unit tests: npm test
